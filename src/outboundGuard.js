@@ -10,11 +10,18 @@ function normalizeEmail(value = '') {
   return String(value).trim().toLowerCase();
 }
 
+function boundedLimit(raw, fallback, min, max) {
+  if (raw == null || String(raw).trim() === '') return fallback;
+  const value = Number(raw);
+  if (!Number.isFinite(value) || !Number.isInteger(value)) return fallback;
+  return Math.max(min, Math.min(value, max));
+}
+
 export function outboundPolicy() {
   return {
     enabled: process.env.OUTBOUND_ENABLED === '1',
-    dailyLimit: Math.max(1, Math.min(Number(process.env.OUTBOUND_DAILY_LIMIT || 10), 100)),
-    followupLimit: Math.max(0, Math.min(Number(process.env.OUTBOUND_FOLLOWUP_LIMIT || 2), 5)),
+    dailyLimit: boundedLimit(process.env.OUTBOUND_DAILY_LIMIT, 10, 1, 100),
+    followupLimit: boundedLimit(process.env.OUTBOUND_FOLLOWUP_LIMIT, 2, 0, 5),
     requireReview: process.env.OUTBOUND_REQUIRE_REVIEW !== '0'
   };
 }
